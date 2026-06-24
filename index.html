@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car Prompt Generator 2.0</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Arial,sans-serif;background:#070707;color:#f2f2f2;min-height:100vh;padding:1rem;max-width:760px;margin:0 auto}
+.header{padding:1rem 0 1.2rem;border-bottom:1px solid #171717;margin-bottom:1rem}
+.header h1{font-size:20px;font-weight:650;letter-spacing:-.03em;margin-bottom:6px}
+.header p{font-size:12px;color:#666;line-height:1.5}.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid #242424;border-radius:999px;background:#101010;color:#aaa;font-size:11px;margin-top:10px}
+.step-indicator{display:flex;align-items:center;gap:8px;margin:1.2rem 0}.step-dot{width:30px;height:30px;border-radius:50%;border:1px solid #333;display:flex;align-items:center;justify-content:center;font-size:11px;color:#555;cursor:pointer;transition:all .2s;flex-shrink:0}.step-dot.active{background:#fff;color:#000;border-color:#fff}.step-dot.done{background:#1a1a1a;border-color:#444;color:#777}.step-dot.done::after{content:'✓';font-size:10px}.step-line{flex:1;height:1px;background:#1a1a1a}.step-line.done{background:#333}.step-labels{display:flex;justify-content:space-between;margin-bottom:1.35rem;margin-top:-.85rem}.step-labels span{font-size:10px;color:#444;text-align:center;width:80px}.step-labels span.active{color:#999}.panel{background:#0d0d0d;border:1px solid #1b1b1b;border-radius:16px;padding:14px;margin-bottom:14px}.hint{font-size:12px;color:#646464;line-height:1.55}.sec{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.1em;margin:1.1rem 0 8px;display:flex;justify-content:space-between;align-items:center}.sec:first-child{margin-top:0}.sec-clear{font-size:10px;color:#333;cursor:pointer;text-decoration:underline}.sec-clear:hover{color:#777}.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{padding:7px 12px;border-radius:20px;border:1px solid #222;font-size:11px;cursor:pointer;background:#111;color:#888;transition:all .15s;user-select:none}.chip:hover{border-color:#555;color:#eee}.chip.active{background:#fff;color:#000;border-color:#fff}.chip.mode{font-size:12px;padding:9px 13px;border-radius:14px}.chip.mode.active{background:linear-gradient(135deg,#fff,#cfcfcf);color:#000}.divider{height:1px;background:#1a1a1a;margin:1.2rem 0}.out{margin-top:1.15rem;background:#101010;border-radius:14px;border:1px solid #222;padding:1rem;display:none}.out-label{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:.1em;margin-bottom:9px}.out-text{font-size:12px;color:#ddd;line-height:1.75;white-space:pre-wrap;word-break:break-word}.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:1.2rem}.btn{padding:12px;border-radius:12px;border:1px solid #242424;font-size:13px;cursor:pointer;background:#111;color:#999;transition:all .15s}.btn:hover{border-color:#555;color:#fff}.btn:active{transform:scale(.985)}.btn.primary{background:#fff;color:#000;border-color:#fff;font-weight:600}.btn.primary:hover{background:#eee}.btn.accent{background:#151515;color:#fff;border-color:#444;grid-column:1/-1}.btn.accent:hover{background:#1b1b1b;border-color:#666}.copy-btn{margin-top:12px;padding:9px 16px;border-radius:10px;border:1px solid #282828;font-size:12px;cursor:pointer;background:#080808;color:#777;width:100%;transition:all .15s}.copy-btn:hover{border-color:#555;color:#fff}.copied{font-size:11px;color:#555;margin-top:7px;min-height:14px;text-align:center}.combo-count{font-size:10px;color:#333;margin-top:8px}.animate-next{display:none;margin-top:1rem;padding:1rem;background:#0f160f;border:1px solid #1d2b1d;border-radius:13px}.animate-next p{font-size:12px;color:#6f9a6f;line-height:1.6;margin-bottom:12px}.animate-next strong{color:#a9d2a9}.kling-header{background:#111;border:1px solid #202020;border-radius:14px;padding:1rem;margin-bottom:1rem}.kling-header p{font-size:12px;color:#666;line-height:1.6}.kling-header strong{color:#aaa}.current-settings{font-size:11px;color:#444;margin-top:8px;line-height:1.8}.current-settings span{color:#777}.small-note{font-size:11px;color:#4d4d4d;line-height:1.55;margin-top:10px}.toggle-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mini-title{font-size:12px;color:#aaa;margin-bottom:8px}.footer{font-size:10px;color:#333;line-height:1.55;margin:1.5rem 0;text-align:center}
+@media(max-width:480px){body{padding:.8rem}.btn-row{grid-template-columns:1fr}.toggle-row{grid-template-columns:1fr}.chip{font-size:10.5px}.header h1{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Car Prompt Generator 2.0</h1>
+  <p>Build diverse Midjourney V8.1 car images and Kling vertical car edits: night racer, summer cruise, luxury, carspotter, tunnel run, roadtrip, urban and mountain.</p>
+  <div class="badge">No people · More locations · Static + motion · TikTok vertical</div>
+</div>
+
+<div class="step-indicator">
+  <div class="step-dot active" id="dot1" onclick="goStep(1)">1</div>
+  <div class="step-line" id="line1"></div>
+  <div class="step-dot" id="dot2" onclick="goStep(2)">2</div>
+  <div class="step-line" id="line2"></div>
+  <div class="step-dot" id="dot3" onclick="goStep(3)">3</div>
+</div>
+<div class="step-labels">
+  <span class="active" id="lbl1">Build image</span>
+  <span id="lbl2">Generate photo</span>
+  <span id="lbl3">Animate</span>
+</div>
+
+<div id="step1">
+  <div class="panel">
+    <div class="sec"><span>Creative mode</span><span class="sec-clear" onclick="clearKey('mode')">clear</span></div>
+    <div class="chips" id="mode-chips"></div>
+    <div class="small-note">Mode changes the whole concept: cars, locations, lighting, camera mood and prompt language.</div>
+  </div>
+
+  <div class="panel">
+    <div class="sec"><span>Car</span><span class="sec-clear" onclick="clearKey('car')">clear</span></div>
+    <div class="chips" id="car-chips"></div>
+
+    <div class="sec"><span>Paint / finish</span><span class="sec-clear" onclick="clearKey('finish')">clear</span></div>
+    <div class="chips" id="finish-chips"></div>
+  </div>
+
+  <div class="panel">
+    <div class="sec"><span>Vehicle setup</span><span class="sec-clear" onclick="clearKey('setup')">clear</span></div>
+    <div class="chips" id="setup-chips"></div>
+
+    <div class="sec"><span>Vehicle state</span><span class="sec-clear" onclick="clearKey('state')">clear</span></div>
+    <div class="chips" id="state-chips"></div>
+  </div>
+
+  <div class="panel">
+    <div class="sec"><span>Location</span><span class="sec-clear" onclick="clearKey('location')">clear</span></div>
+    <div class="chips" id="location-chips"></div>
+
+    <div class="sec"><span>Time / light</span><span class="sec-clear" onclick="clearKey('time')">clear</span></div>
+    <div class="chips" id="time-chips"></div>
+
+    <div class="sec"><span>Weather / atmosphere</span><span class="sec-clear" onclick="clearKey('weather')">clear</span></div>
+    <div class="chips" id="weather-chips"></div>
+  </div>
+
+  <div class="panel">
+    <div class="sec"><span>Subject focus</span><span class="sec-clear" onclick="clearKey('focus')">clear</span></div>
+    <div class="chips" id="focus-chips"></div>
+
+    <div class="sec"><span>Composition</span><span class="sec-clear" onclick="clearKey('composition')">clear</span></div>
+    <div class="chips" id="composition-chips"></div>
+
+    <div class="sec"><span>Camera style</span><span class="sec-clear" onclick="clearKey('camera')">clear</span></div>
+    <div class="chips" id="camera-chips"></div>
+  </div>
+
+  <div class="panel">
+    <div class="sec"><span>Detail</span><span class="sec-clear" onclick="clearKey('detail')">clear</span></div>
+    <div class="chips" id="detail-chips"></div>
+
+    <div class="sec"><span>Energy</span><span class="sec-clear" onclick="clearKey('energy')">clear</span></div>
+    <div class="chips" id="energy-chips"></div>
+  </div>
+
+  <div class="combo-count" id="combo-count"></div>
+
+  <div class="btn-row">
+    <button class="btn" onclick="randomizeSmart()">↻ Smart random</button>
+    <button class="btn" onclick="randomizeWild()">⚡ Wild random</button>
+    <button class="btn primary" onclick="generateMJ()">✨ Generate MJ prompt</button>
+  </div>
+
+  <div class="out" id="mj-out">
+    <div class="out-label">Midjourney V8.1 prompt</div>
+    <div class="out-text" id="mj-text"></div>
+    <button class="copy-btn" onclick="copyText('mj-text','mj-copied')">Copy prompt</button>
+    <div class="copied" id="mj-copied"></div>
+    <div class="animate-next" id="animate-next">
+      <p>✔ Prompt ready. Generate the image in Midjourney, choose the strongest frame, then animate it in Kling. <strong>Your settings are saved.</strong></p>
+      <button class="btn accent" onclick="goStep(3)">▶ I have my image — animate it</button>
+    </div>
+  </div>
+</div>
+
+<div id="step2" style="display:none">
+  <div class="panel" style="text-align:center;padding:2rem 1rem">
+    <p style="font-size:14px;color:#777;margin-bottom:8px">Generate your photo in Midjourney.</p>
+    <p style="font-size:12px;color:#444;margin-bottom:1.5rem">Use the prompt from Step 1. Pick a clean frame with correct car geometry before animating.</p>
+    <button class="btn accent" onclick="goStep(3)" style="max-width:300px;margin:0 auto">▶ Done — animate my photo</button><br><br>
+    <button class="btn" onclick="goStep(1)" style="max-width:300px;margin:0 auto;font-size:12px">← Back to image prompt</button>
+  </div>
+</div>
+
+<div id="step3" style="display:none">
+  <div class="kling-header">
+    <p>Upload your Midjourney image to <strong>Kling → Image-to-Video</strong>. Use this prompt for camera movement. Static car images will get subtle cinematic motion, moving car images will get fast edit energy.</p>
+    <div class="current-settings" id="current-settings"></div>
+  </div>
+
+  <div class="panel">
+    <div class="sec"><span>Animation type</span><span class="sec-clear" onclick="clearAKey('atype')">clear</span></div>
+    <div class="chips" id="atype-chips"></div>
+
+    <div class="sec"><span>Camera movement</span><span class="sec-clear" onclick="clearAKey('amove')">clear</span></div>
+    <div class="chips" id="amove-chips"></div>
+
+    <div class="sec"><span>Cut rhythm</span><span class="sec-clear" onclick="clearAKey('acut')">clear</span></div>
+    <div class="chips" id="acut-chips"></div>
+  </div>
+
+  <div class="panel">
+    <div class="sec"><span>Atmosphere motion</span><span class="sec-clear" onclick="clearAKey('aatmo')">clear</span></div>
+    <div class="chips" id="aatmo-chips"></div>
+
+    <div class="sec"><span>Speed</span><span class="sec-clear" onclick="clearAKey('aspeed')">clear</span></div>
+    <div class="chips" id="aspeed-chips"></div>
+
+    <div class="sec"><span>Viral style</span><span class="sec-clear" onclick="clearAKey('aviral')">clear</span></div>
+    <div class="chips" id="aviral-chips"></div>
+
+    <div class="sec"><span>Loop ending</span><span class="sec-clear" onclick="clearAKey('aloop')">clear</span></div>
+    <div class="chips" id="aloop-chips"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn" onclick="arandomizeSmart()">↻ Smart random</button>
+    <button class="btn primary" onclick="agenerate()">✨ Generate Kling prompt</button>
+  </div>
+
+  <div class="out" id="animate-out">
+    <div class="out-label">Kling prompt</div>
+    <div class="out-text" id="animate-text"></div>
+    <button class="copy-btn" onclick="copyText('animate-text','animate-copied')">Copy prompt</button>
+    <div class="copied" id="animate-copied"></div>
+    <div style="margin-top:12px"><button class="btn" style="width:100%;font-size:12px" onclick="goStep(1)">← Back to make another image</button></div>
+  </div>
+</div>
+
+<div class="footer">Car Prompt Generator 2.0 · Midjourney V8.1 · Kling vertical automotive edits</div>
+
+<script>
+const MODES = {
+  "Night Racer": {
+    cars: ["BMW M5 CS", "BMW F90 M5 Competition", "BMW G80 M3 Competition", "BMW M4 CSL", "BMW X6 M Competition", "Audi RS7 C8", "Audi RS6 C8 Avant", "Mercedes E63 AMG W213", "Mercedes C63 AMG W204", "Nissan GT-R R35", "Dodge Charger SRT Hellcat", "Porsche 911 Turbo S 992"],
+    finishes: ["murdered-out black", "gloss black", "satin black", "dark gunmetal grey", "stealth grey matte", "dark exposed carbon fiber", "deep midnight blue", "black sapphire metallic"],
+    locations: ["wet city highway at night", "empty ring road at night", "industrial road under orange streetlights", "urban overpass at night", "highway tunnel with orange lighting", "underground parking exit", "rain-soaked boulevard", "motorway under concrete overpass"],
+    times: ["night", "late evening", "blue hour", "deep night"],
+    weather: ["wet road after rain", "light drizzle", "cold damp air", "dense fog", "tire spray in the air", "misty night air"],
+    energy: ["aggressive", "dark", "tense", "raw", "gritty", "high pressure"]
+  },
+  "Summer Cruise": {
+    cars: ["BMW M4 Competition G82", "BMW M8 Competition", "BMW X5 M Competition", "BMW M3 Touring G81", "Audi RS6 C8 Avant", "Porsche 911 Turbo S 992", "Porsche Cayenne Turbo GT", "Toyota Land Cruiser 300 GR Sport", "Lexus LX 600", "Range Rover Sport SV", "Mercedes G63 AMG", "Toyota Supra A90"],
+    finishes: ["alpine white", "frozen grey", "frozen blue", "silver metallic", "deep metallic green", "san remo green", "frozen bronze", "isle of man green", "gloss black", "champagne metallic"],
+    locations: ["Mediterranean coastal road", "Croatian coastline", "Greek island road", "Spanish seaside boulevard", "Italian lakeside road", "French Riviera coastal road", "beachfront parking area", "summer marina", "oceanfront road", "palm-lined coastal highway"],
+    times: ["bright summer afternoon", "golden hour", "warm sunset", "late afternoon", "sunrise", "midday sunlight"],
+    weather: ["clear summer day", "warm coastal breeze", "hot summer atmosphere", "clear blue sky", "dry summer haze", "golden sunlight", "soft sea mist"],
+    energy: ["vacation freedom", "clean", "expensive", "sunny", "roadtrip", "fresh"]
+  },
+  "Luxury Lifestyle": {
+    cars: ["BMW M8 Competition", "BMW 850i Gran Coupe", "BMW XM Label Red", "Mercedes S63 AMG", "Mercedes G63 AMG", "Range Rover SV", "Bentley Continental GT", "Porsche Panamera Turbo S", "Porsche Cayenne Turbo GT", "Audi RSQ8", "Cadillac Escalade-V", "Lexus LX 600"],
+    finishes: ["gloss black", "deep emerald green", "champagne metallic", "pearl white", "dark graphite", "black sapphire metallic", "midnight blue metallic", "silky silver", "frozen grey"],
+    locations: ["luxury hotel entrance", "private villa driveway", "yacht marina", "modern penthouse garage", "five star resort entrance", "private airport tarmac", "luxury shopping boulevard", "minimalist mansion driveway", "marble hotel valet area", "underground luxury garage"],
+    times: ["golden hour", "late afternoon", "warm evening", "blue hour", "soft morning light"],
+    weather: ["clean dry air", "warm evening glow", "soft reflections", "clear luxury atmosphere", "polished pavement reflections"],
+    energy: ["old money", "premium", "quiet power", "elegant", "expensive", "controlled"]
+  },
+  "Carspotter": {
+    cars: ["BMW E46 M3", "BMW E39 M5", "BMW E60 M5", "BMW E92 M3", "BMW M2 G87", "BMW M3 CS G80", "Audi RS4 Avant", "Audi RS6 C7 Avant", "Mercedes C63 AMG W204", "Porsche 911 GT3", "Nissan GT-R R35", "Toyota Supra A90", "Lamborghini Urus", "Mercedes G63 AMG"],
+    finishes: ["gloss black", "silver metallic", "alpine white", "dark blue metallic", "red metallic", "deep green metallic", "grey metallic", "factory black", "factory white"],
+    locations: ["busy European street corner", "Bucharest boulevard", "gas station forecourt", "shopping mall parking lot", "city center curbside", "underground parking ramp", "quiet residential street", "car meet parking lot", "street outside a cafe", "urban traffic light"],
+    times: ["daytime", "late afternoon", "golden hour", "blue hour", "night", "overcast afternoon"],
+    weather: ["natural street atmosphere", "dry pavement", "after rain reflections", "overcast soft light", "clear air", "real city haze"],
+    energy: ["fake candid", "real", "imperfect", "spotted", "casual", "authentic"]
+  },
+  "Tunnel Run": {
+    cars: ["BMW G80 M3 Competition", "BMW F90 M5 Competition", "BMW X6 M Competition", "Audi RS7 C8", "Audi R8 V10", "Mercedes AMG GT Black Series", "Porsche 911 Turbo S 992", "Nissan GT-R R35", "Dodge Charger SRT Hellcat", "Lamborghini Urus"],
+    finishes: ["gloss black", "murdered-out black", "satin black", "dark gunmetal grey", "dark exposed carbon fiber", "deep midnight blue", "stealth grey matte"],
+    locations: ["long highway tunnel", "orange-lit tunnel", "wet tunnel road", "underground tunnel exit", "concrete tunnel with repeating lights", "city tunnel at night"],
+    times: ["night", "late evening", "blue hour"],
+    weather: ["wet tunnel reflections", "warm tunnel light streaks", "tire spray", "humid air", "light mist"],
+    energy: ["maximum speed", "violent", "aggressive", "cinematic", "high intensity", "viral car edit"]
+  },
+  "Roadtrip": {
+    cars: ["Toyota Land Cruiser 300 GR Sport", "Toyota Land Cruiser Prado", "Lexus LX 600", "Mercedes G63 AMG", "Land Rover Defender 110 V8", "Range Rover Sport SV", "BMW X5 M Competition", "BMW X6 M Competition", "Porsche Cayenne Turbo GT", "Ford F-150 Raptor R", "Ram 1500 TRX"],
+    finishes: ["sand beige", "deep forest green", "gloss black", "matte black", "pearl white", "dark grey metallic", "bronze metallic", "olive green", "silver metallic"],
+    locations: ["mountain pass road", "desert highway", "forest road", "coastal cliff road", "empty countryside road", "gravel viewpoint", "alpine lake road", "remote valley road", "sunny Balkan road", "Carpathian mountain road"],
+    times: ["sunrise", "golden hour", "bright morning", "late afternoon", "warm sunset"],
+    weather: ["clear mountain air", "dusty summer atmosphere", "dry road dust", "warm haze", "misty valley air", "crisp morning light"],
+    energy: ["freedom", "adventure", "powerful", "remote", "cinematic", "travel"]
+  },
+  "Urban Night": {
+    cars: ["BMW M3 G80", "BMW M4 Competition G82", "BMW M5 CS", "BMW M8 Competition", "Audi RS6 C8 Avant", "Audi RS7 C8", "Mercedes E63 AMG", "Mercedes G63 AMG", "Porsche Panamera Turbo S", "Range Rover Sport SV", "Cadillac Escalade-V"],
+    finishes: ["gloss black", "satin black", "dark graphite", "midnight blue metallic", "deep purple black", "dark emerald", "stealth grey matte"],
+    locations: ["neon gas station without logos", "empty downtown boulevard", "modern glass business district", "wet city street", "underground parking entrance", "parking garage rooftop", "late night intersection", "city bridge at night", "luxury apartment entrance"],
+    times: ["night", "late evening", "blue hour", "deep night"],
+    weather: ["wet asphalt reflections", "neon reflections", "light rain", "city haze", "cold night air", "steam from street vents"],
+    energy: ["moody", "cinematic", "lonely", "rich", "dark romantic", "urban"]
+  },
+  "Mountain Escape": {
+    cars: ["BMW M3 Touring G81", "BMW X5 M Competition", "BMW X6 M Competition", "Porsche 911 Turbo S 992", "Porsche Cayenne Turbo GT", "Toyota Land Cruiser 300 GR Sport", "Lexus LX 600", "Mercedes G63 AMG", "Land Rover Defender 110 V8", "Audi RS6 C8 Avant", "Ford F-150 Raptor R"],
+    finishes: ["deep forest green", "frozen grey", "alpine white", "dark gunmetal grey", "silver metallic", "matte black", "bronze metallic", "midnight blue metallic"],
+    locations: ["alpine mountain road", "Carpathian mountain pass", "Swiss Alps viewpoint", "forest switchback road", "rocky mountain overlook", "misty mountain valley", "empty serpentine road", "pine forest road"],
+    times: ["sunrise", "early dawn", "golden hour", "late afternoon", "misty morning"],
+    weather: ["misty dawn air", "cold mountain air", "low clouds", "clear alpine light", "wet road after mountain rain", "thin fog"],
+    energy: ["epic", "calm power", "cinematic", "clean", "travel", "dramatic"]
+  }
+};
+
+const GLOBAL = {
+  mode: Object.keys(MODES),
+  setup: ["single hero vehicle", "two matching vehicles", "three-car convoy", "mixed premium convoy", "one parked hero vehicle", "one rolling hero vehicle"],
+  state: ["parked", "rolling slowly", "driving at speed", "launching forward", "exiting parking garage", "pulling into gas station", "parked by the ocean", "stopped at scenic viewpoint", "waiting at traffic light", "cruising along road", "parked at luxury entrance"],
+  focus: ["full vehicle", "front fascia", "rear end", "headlight detail", "taillight detail", "wheel detail", "side profile", "front three-quarter view", "rear three-quarter view", "hood reflection", "wide environmental hero shot", "low front bumper shot"],
+  composition: ["native vertical smartphone composition", "extreme close-up", "tight crop", "wide cinematic vertical shot", "low curbside angle", "shot through glass reflection", "shot through side mirror", "shot through railing", "drone top-down view", "parking lot perspective", "imperfect carspotter framing", "foreground obstruction", "compressed telephoto street shot"],
+  camera: ["iPhone 15 Pro candid", "iPhone telephoto zoom", "DSLR street photo", "Canon EOS R5 automotive photo", "Sony A7S III low light", "GoPro low mounted shot", "dashcam-like real capture", "premium automotive campaign photo", "raw phone camera screenshot", "street photographer capture"],
+  detail: ["dark forged wheels", "carbon fiber front splitter", "carbon mirrors", "vented hood", "wide body kit", "lowered suspension", "large rear diffuser", "aftermarket exhaust tips", "smoked headlights", "tinted rear lights", "brake dust on wheels", "real road grime on lower body panels", "freshly washed glossy paint", "deep glass reflections", "aggressive aero kit"],
+  energy: ["aggressive", "dark and atmospheric", "clean luxury", "summer freedom", "raw street realism", "quiet expensive power", "viral TikTok car edit", "cinematic travel", "fake candid realism", "high speed pressure"]
+};
+
+const ANIMATE = {
+  atype: ["static hero shot motion", "slow luxury reveal", "fast rolling shot", "aggressive racing edit", "carspotter phone video", "summer cruise motion", "tunnel speed edit"],
+  amove: ["camera slowly pushes toward the front grille", "camera slides along the side profile", "camera starts on the wheel then reveals the full car", "camera orbits around the parked car", "camera tracks alongside at matching speed", "camera chases from low behind", "camera dives toward the headlights", "camera flies past the rear diffuser", "camera shakes like handheld phone footage", "camera rises from bumper level to hood reflection", "camera whips from front wheel to full car", "camera glides through foreground obstruction"],
+  acut: ["no cuts, one smooth cinematic move", "one fast cut to wheel close-up", "rapid cuts every 0.5 seconds", "cut to headlights then rear lights", "cut between front, wheel, rear, full car", "whip-pan transition into close-up", "speed ramp into the strongest angle", "hard push-in on the first second"],
+  aatmo: ["reflections move across the glossy paint", "sunlight glides across the hood", "street lights streak across the bodywork", "wet asphalt reflections ripple", "fog curls around the bumper", "dust moves behind the tires", "tunnel lights streak above", "coastal light flickers on the glass", "background motion blur increases", "lens flare blooms naturally"],
+  aspeed: ["slow cinematic", "controlled medium pace", "fast but believable", "aggressive high speed", "calm start big finish", "instant impact"],
+  aviral: ["TikTok car edit", "fake candid realism", "luxury cinematic reel", "sensory speed", "clean premium motion", "raw phone capture", "scroll-stopper first frame", "BTS automotive footage"],
+  aloop: ["hard loop", "soft loop", "clean ending"]
+};
+
+const state = {mode:null, car:null, finish:null, setup:null, state:null, location:null, time:null, weather:null, focus:null, composition:null, camera:null, detail:null, energy:null};
+const astate = {atype:null, amove:null, acut:null, aatmo:null, aspeed:null, aviral:null, aloop:null};
+let lastGenerated = {};
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function modeData(){return MODES[state.mode] || MODES[pick(Object.keys(MODES))]}
+function getOptions(k){
+  if(k==='mode') return GLOBAL.mode;
+  const m=modeData();
+  if(k==='car') return m.cars;
+  if(k==='finish') return m.finishes;
+  if(k==='location') return m.locations;
+  if(k==='time') return m.times;
+  if(k==='weather') return m.weather;
+  if(k==='energy') return [...new Set([...(m.energy||[]), ...GLOBAL.energy])];
+  return GLOBAL[k] || [];
+}
+function goStep(n){
+  [1,2,3].forEach(i=>{document.getElementById('step'+i).style.display=i===n?'block':'none';const dot=document.getElementById('dot'+i);dot.classList.remove('active','done');if(i===n)dot.classList.add('active');else if(i<n)dot.classList.add('done');document.getElementById('lbl'+i).classList.toggle('active',i===n)});
+  [1,2].forEach(i=>document.getElementById('line'+i).classList.toggle('done',i<n));
+  if(n===3) updateKlingHeader();
+}
+function makeChips(cid,key,items,st,modeClass=false){const el=document.getElementById(cid);if(!el)return;el.innerHTML='';items.forEach(item=>{const d=document.createElement('div');d.className='chip '+(modeClass?'mode ':'')+(st[key]===item?'active':'');d.textContent=item;d.onclick=()=>{st[key]=st[key]===item?null:item;if(key==='mode'){['car','finish','location','time','weather','energy'].forEach(x=>st[x]=null);initMJ()}else{makeChips(cid,key,items,st);updateCount()}};el.appendChild(d)})}
+function initMJ(){
+  makeChips('mode-chips','mode',getOptions('mode'),state,true);
+  ['car','finish','setup','state','location','time','weather','focus','composition','camera','detail','energy'].forEach(k=>makeChips(k+'-chips',k,getOptions(k),state));
+  updateCount();
+}
+function initAnimate(){Object.keys(astate).forEach(k=>makeChips(k+'-chips',k,ANIMATE[k],astate))}
+function updateCount(){
+  const keys=['mode','car','finish','setup','state','location','time','weather','focus','composition','camera','detail','energy'];
+  let total=1; keys.forEach(k=>total*=getOptions(k).length||1);
+  const el=document.getElementById('combo-count'); if(el)el.textContent=total.toLocaleString()+' possible image combinations before animation options';
+}
+function clearKey(k){state[k]=null;if(k==='mode'){Object.keys(state).forEach(x=>{if(x!=='mode')state[x]=null})}initMJ()}
+function clearAKey(k){astate[k]=null;initAnimate()}
+function randomizeSmart(){
+  state.mode = state.mode || pick(GLOBAL.mode);
+  const m=MODES[state.mode];
+  state.car=pick(m.cars);state.finish=pick(m.finishes);state.location=pick(m.locations);state.time=pick(m.times);state.weather=pick(m.weather);state.energy=pick([...(m.energy||[]),...GLOBAL.energy]);
+  state.setup=weightedPick([['single hero vehicle',60],['one parked hero vehicle',18],['one rolling hero vehicle',10],['two matching vehicles',8],['three-car convoy',4]]);
+  if(state.mode==='Tunnel Run'||state.mode==='Night Racer') state.state=weightedPick([['driving at speed',45],['launching forward',25],['rolling slowly',12],['exiting parking garage',8],['parked',5],['cruising along road',5]]);
+  else if(state.mode==='Luxury Lifestyle'||state.mode==='Carspotter') state.state=weightedPick([['parked',35],['rolling slowly',18],['parked at luxury entrance',14],['waiting at traffic light',10],['exiting parking garage',8],['driving at speed',5],['stopped at scenic viewpoint',10]]);
+  else state.state=weightedPick([['parked by the ocean',18],['cruising along road',24],['parked',18],['rolling slowly',16],['stopped at scenic viewpoint',12],['driving at speed',12]]);
+  state.focus=pick(GLOBAL.focus);state.composition=pick(GLOBAL.composition);state.camera=pick(GLOBAL.camera);state.detail=pick(GLOBAL.detail);
+  initMJ();generateMJ();
+}
+function randomizeWild(){Object.keys(state).forEach(k=>{state[k]=pick(getOptions(k))});initMJ();generateMJ()}
+function weightedPick(pairs){const sum=pairs.reduce((a,p)=>a+p[1],0);let r=Math.random()*sum;for(const [v,w] of pairs){r-=w;if(r<=0)return v}return pairs[pairs.length-1][0]}
+function cameraText(camera){
+  const map={
+    "iPhone 15 Pro candid":"Candid automotive photo shot on iPhone 15 Pro, natural handheld phone framing, slight imperfections, realistic sensor noise.",
+    "iPhone telephoto zoom":"Real iPhone telephoto zoom automotive capture, compressed perspective, casual street-photo feeling, believable digital sharpness.",
+    "DSLR street photo":"Automotive street photograph shot on DSLR, natural light, realistic lens rendering, unedited RAW look.",
+    "Canon EOS R5 automotive photo":"Professional automotive photograph shot on Canon EOS R5, crisp optical detail, realistic highlights, premium lens rendering.",
+    "Sony A7S III low light":"Low-light automotive capture shot on Sony A7S III, realistic noise, strong dynamic range, cinematic shadows.",
+    "GoPro low mounted shot":"Low-mounted action camera shot, wide perspective, close to asphalt, intense real-world automotive energy.",
+    "dashcam-like real capture":"Real dashcam-like automotive capture, imperfect but believable, authentic road context, not polished CGI.",
+    "premium automotive campaign photo":"Premium automotive campaign photograph, high-end realistic lighting, expensive editorial composition.",
+    "raw phone camera screenshot":"Raw vertical phone camera screenshot aesthetic, imperfect composition, authentic social media capture.",
+    "street photographer capture":"Street photographer automotive capture, spontaneous framing, realistic urban context, documentary feeling."
+  }; return map[camera]||camera;
+}
+function setupText(setup, finish, car){
+  if(setup==='single hero vehicle'||setup==='one parked hero vehicle'||setup==='one rolling hero vehicle')return `One ${finish} ${car} as the main hero vehicle.`;
+  if(setup==='two matching vehicles')return `Two matching ${finish} ${car}s, both readable in the vertical frame, realistic spacing.`;
+  if(setup==='three-car convoy')return `Three matching ${finish} ${car}s in a powerful convoy, believable spacing, lead car dominates the frame.`;
+  return `Mixed premium convoy led by a ${finish} ${car}, other vehicles visible but not distracting.`;
+}
+function stateText(vstate){
+  const moving=['driving at speed','launching forward','cruising along road','rolling slowly'];
+  if(moving.includes(vstate)) return `${vstate}, with believable traction and physical weight.`;
+  return `${vstate}, composed as a strong static automotive hero shot.`;
+}
+function focusText(focus){return `Primary visual focus: ${focus}.`}
+function compText(composition){return `${composition}, framed naturally for TikTok, subject fills the frame without looking forced.`}
+function detailText(detail){return `Visible detail: ${detail}.`}
+function realismText(){return "Photorealistic automotive photography, authentic car proportions, correct wheels, realistic glass reflections, real asphalt texture, believable paint reflections, no CGI, no illustration, no video game render."}
+function negativeText(){return "--no people, humans, driver face, hands, logos, license plate text, readable text, watermark, fake badge, distorted wheels, melted car, extra wheels, duplicate headlights, cartoon, render"}
+function generateMJ(){
+  if(!state.mode) state.mode=pick(GLOBAL.mode);
+  const m=MODES[state.mode];
+  const car=state.car||pick(m.cars), finish=state.finish||pick(m.finishes), setup=state.setup||pick(GLOBAL.setup), vstate=state.state||pick(GLOBAL.state), location=state.location||pick(m.locations), time=state.time||pick(m.times), weather=state.weather||pick(m.weather), focus=state.focus||pick(GLOBAL.focus), composition=state.composition||pick(GLOBAL.composition), camera=state.camera||pick(GLOBAL.camera), detail=state.detail||pick(GLOBAL.detail), energy=state.energy||pick([...(m.energy||[]),...GLOBAL.energy]);
+  lastGenerated={mode:state.mode,car,finish,setup,state:vstate,location,time,weather,focus,composition,camera,detail,energy};
+  const prompt=[cameraText(camera),`${setupText(setup,finish,car)} The vehicle is ${stateText(vstate)} Location: ${location}. Time and light: ${time}. Atmosphere: ${weather}.`,focusText(focus),compText(composition),detailText(detail),`Creative direction: ${state.mode}, ${energy}.`,realismText(),"Native vertical smartphone composition, strong first frame, viral automotive social media image, premium but believable, real world photography.",negativeText(),"--ar 9:16 --raw --s 50 --chaos 6 --v 8.1 --hd"].join(' ');
+  document.getElementById('mj-text').textContent=prompt;document.getElementById('mj-out').style.display='block';document.getElementById('animate-next').style.display='block';document.getElementById('mj-copied').textContent='';updateKlingHeader();
+}
+function updateKlingHeader(){const el=document.getElementById('current-settings');if(lastGenerated.car){el.innerHTML=`<span>Mode:</span> ${lastGenerated.mode} · <span>Car:</span> ${lastGenerated.finish} ${lastGenerated.car} · <span>State:</span> ${lastGenerated.state} · <span>Location:</span> ${lastGenerated.location} · <span>Focus:</span> ${lastGenerated.focus}`}}
+function arandomizeSmart(){astate.atype=pick(ANIMATE.atype);astate.amove=pick(ANIMATE.amove);astate.acut=pick(ANIMATE.acut);astate.aatmo=pick(ANIMATE.aatmo);astate.aspeed=pick(ANIMATE.aspeed);astate.aviral=pick(ANIMATE.aviral);astate.aloop=pick(ANIMATE.aloop);initAnimate();agenerate()}
+function atypeText(type){
+  if(type==='static hero shot motion')return "Animate the still car image as a static hero shot: the car stays physically stable, only camera movement, reflections, light and atmosphere move.";
+  if(type==='slow luxury reveal')return "Animate as a slow luxury reveal with premium smooth camera motion, no chaotic distortion.";
+  if(type==='fast rolling shot')return "Animate as a rolling car shot with the vehicle moving forward naturally and the camera tracking it.";
+  if(type==='aggressive racing edit')return "Animate as an aggressive vertical racing edit with fast camera energy, speed ramps and intense first-second impact.";
+  if(type==='carspotter phone video')return "Animate like a real phone video captured by a carspotter, handheld but believable, casual and authentic.";
+  if(type==='summer cruise motion')return "Animate like a sunny summer cruise reel, warm light, relaxed motion, coastal atmosphere.";
+  return "Animate like a tunnel speed edit, tunnel lights streaking, high speed pressure, strong motion blur.";
+}
+function loopText(l){if(l==='hard loop')return "End with a hard visual loop that connects back to the first frame.";if(l==='soft loop')return "End with a soft replay-friendly rhythm.";return "End cleanly with no obvious loop."}
+function agenerate(){
+  const type=astate.atype||pick(ANIMATE.atype), move=astate.amove||pick(ANIMATE.amove), cut=astate.acut||pick(ANIMATE.acut), atmo=astate.aatmo||pick(ANIMATE.aatmo), speed=astate.aspeed||pick(ANIMATE.aspeed), viral=astate.aviral||pick(ANIMATE.aviral), loop=astate.aloop||pick(ANIMATE.aloop);
+  const context=lastGenerated.car?`Base image: ${lastGenerated.mode}, ${lastGenerated.finish} ${lastGenerated.car}, ${lastGenerated.state}, ${lastGenerated.location}, focus on ${lastGenerated.focus}.`:"Base image is a vertical photorealistic car image.";
+  const prompt=`${context} ${atypeText(type)} ${move}. Cut rhythm: ${cut}. Atmosphere motion: ${atmo}. Speed feeling: ${speed}. Viral direction: ${viral}. Keep the car geometry locked and realistic: no melting, no morphing, no warped wheels, no fake CGI look, no people appearing. Vehicle must feel heavy, real and physically grounded. Camera movement must feel native to vertical TikTok automotive footage, with strong first-second impact. ${loopText(loop)}`;
+  document.getElementById('animate-text').textContent=prompt;document.getElementById('animate-out').style.display='block';document.getElementById('animate-copied').textContent='';
+}
+function copyText(id,fid){const text=document.getElementById(id).textContent;navigator.clipboard.writeText(text).then(()=>{document.getElementById(fid).textContent='Copied ✓';setTimeout(()=>document.getElementById(fid).textContent='',2000)}).catch(()=>{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);document.getElementById(fid).textContent='Copied ✓';setTimeout(()=>document.getElementById(fid).textContent='',2000)})}
+initMJ();initAnimate();
+</script>
+</body>
+</html>
